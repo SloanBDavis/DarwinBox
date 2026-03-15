@@ -1,0 +1,1 @@
+DarwinBox is a macOS-native sandbox runner that allows developers to define what a program can access, verify the program’s identity before launch, and enforce restrictions on files, processes, networking, and resource usage.
