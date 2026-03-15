@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "binary": {
+    "path": "/bin/ls"
+  },
+  "sandbox": {
+    "filesystem": {
+      "readable": [
+        "/bin",
+        "/usr/lib"
+      ],
+      "writable": [
+        "/tmp"
+      ]
+    },
+    "process": {
+      "allowFork": false
+    }
+  }
+}

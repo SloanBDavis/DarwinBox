@@ -8,7 +8,7 @@ enum DarwinBoxCommand: String {
 
 struct DarwinBoxCLI {
     static func main(arguments: [String]) -> Int32 {
-        let commandName = (arguments.first as NSString?)?.lastPathComponent ?? "darwinbox"
+        let commandName = URL(fileURLWithPath: arguments.first ?? "darwinbox").lastPathComponent
         let args = Array(arguments.dropFirst())
 
         guard let firstArg = args.first else {
@@ -22,13 +22,24 @@ struct DarwinBoxCLI {
             return EXIT_FAILURE
         }
 
-        switch command {
-        case .inspect:
-            print("`inspect` is not wired up yet.")
-        case .run:
-            print("`run` is not wired up yet.")
-        case .verify:
-            print("`verify` is not wired up yet.")
+        do {
+            switch command {
+            case .inspect:
+                let manifestPath = try requireArgument(
+                    for: "inspect",
+                    from: Array(args.dropFirst()),
+                    commandName: commandName
+                )
+                let manifest = try ManifestParser.parse(at: manifestPath)
+                print(manifest.prettyDescription)
+            case .run:
+                print("`run` is not wired up yet.")
+            case .verify:
+                print("`verify` is not wired up yet.")
+            }
+        } catch {
+            fputs("\(error.localizedDescription)\n", stderr)
+            return EXIT_FAILURE
         }
 
         return EXIT_SUCCESS
@@ -41,15 +52,23 @@ struct DarwinBoxCLI {
         A macOS-native sandbox runner for experimenting with restricted process launches.
 
         Usage:
-          \(commandName) <command>
+          \(commandName) <command> [arguments]
 
         Commands:
-          inspect    Parse a manifest and print the sandbox policy
+          inspect    Parse a manifest and print its contents
           run        Launch a program inside a restricted environment
           verify     Check a binary before launch
         """
 
         print(help)
+    }
+
+    private static func requireArgument(for command: String, from arguments: [String], commandName: String) throws -> String {
+        guard let first = arguments.first else {
+            throw DarwinBoxError.missingArgument(usage: "\(commandName) \(command) <manifest-path>")
+        }
+
+        return first
     }
 }
 
