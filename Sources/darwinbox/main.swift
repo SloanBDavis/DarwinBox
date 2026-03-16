@@ -31,7 +31,11 @@ struct DarwinBoxCLI {
                     commandName: commandName
                 )
                 let manifest = try ManifestParser.parse(at: manifestPath)
+                let sandboxProfile = try SandboxProfileRenderer.render(for: manifest)
                 print(manifest.prettyDescription)
+                print("")
+                print("Sandbox Policy")
+                print(sandboxProfile)
             case .run:
                 print("`run` is not wired up yet.")
             case .verify:
@@ -55,7 +59,7 @@ struct DarwinBoxCLI {
           \(commandName) <command> [arguments]
 
         Commands:
-          inspect    Parse a manifest and print its contents
+          inspect    Parse a manifest and print its sandbox policy
           run        Launch a program inside a restricted environment
           verify     Check a binary before launch
         """

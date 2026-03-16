@@ -10,8 +10,14 @@ let package = Package(
         .executable(name: "darwinbox", targets: ["darwinbox"]),
     ],
     targets: [
+        .target(
+            name: "libdarwinbox",
+            path: "Sources/libdarwinbox",
+            publicHeadersPath: "include"
+        ),
         .executableTarget(
             name: "darwinbox",
+            dependencies: ["libdarwinbox"],
             path: "Sources/darwinbox"
         ),
     ]

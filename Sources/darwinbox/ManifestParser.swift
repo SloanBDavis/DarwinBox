@@ -4,6 +4,7 @@ enum DarwinBoxError: LocalizedError {
     case missingArgument(usage: String)
     case readFailed(path: String, underlying: Error)
     case invalidManifest(path: String, reason: String)
+    case sandboxProfileGenerationFailed
 
     var errorDescription: String? {
         switch self {
@@ -13,6 +14,8 @@ enum DarwinBoxError: LocalizedError {
             return "Failed to read manifest at \(path): \(underlying.localizedDescription)"
         case let .invalidManifest(path, reason):
             return "Invalid manifest at \(path): \(reason)"
+        case .sandboxProfileGenerationFailed:
+            return "Failed to generate a sandbox profile from the manifest"
         }
     }
 }
