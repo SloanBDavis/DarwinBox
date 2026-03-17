@@ -22,12 +22,14 @@ struct DarwinBoxCLI {
             return EXIT_FAILURE
         }
 
+        let commandArguments = Array(args.dropFirst())
+
         do {
             switch command {
             case .inspect:
                 let manifestPath = try requireArgument(
                     for: "inspect",
-                    from: Array(args.dropFirst()),
+                    from: commandArguments,
                     commandName: commandName
                 )
                 let manifest = try ManifestParser.parse(at: manifestPath)
@@ -37,7 +39,18 @@ struct DarwinBoxCLI {
                 print("Sandbox Policy")
                 print(sandboxProfile)
             case .run:
-                print("`run` is not wired up yet.")
+                let manifestPath = try requireArgument(
+                    for: "run",
+                    from: commandArguments,
+                    commandName: commandName
+                )
+                let manifest = try ManifestParser.parse(at: manifestPath)
+                let sandboxProfile = try SandboxProfileRenderer.render(for: manifest)
+                return try ProcessLauncher.run(
+                    binaryPath: manifest.binary.path,
+                    arguments: Array(commandArguments.dropFirst()),
+                    sandboxProfile: sandboxProfile
+                )
             case .verify:
                 print("`verify` is not wired up yet.")
             }

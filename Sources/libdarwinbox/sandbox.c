@@ -131,7 +131,8 @@ char *db_sandbox_profile_render(const char *const *readable_paths,
                                 int allow_fork) {
     db_string_builder_t builder = {0};
 
-    if (!db_builder_append_literal(&builder, "(version 1)\n(deny default)\n\n")) {
+    /* The sandboxed child still needs permission to exec the target binary. */
+    if (!db_builder_append_literal(&builder, "(version 1)\n(deny default)\n\n(allow process-exec)\n\n")) {
         free(builder.data);
         return NULL;
     }

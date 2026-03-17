@@ -28,6 +28,7 @@ enum SandboxProfileRenderer {
         _ strings: [String],
         _ body: (UnsafePointer<UnsafePointer<CChar>?>?, Int) throws -> Result
     ) throws -> Result {
+        // The C API needs stable, NUL-terminated strings for the duration of the call.
         var storage: [UnsafeMutablePointer<CChar>?] = []
         storage.reserveCapacity(strings.count)
 
