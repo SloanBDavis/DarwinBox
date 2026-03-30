@@ -6,6 +6,8 @@ enum DarwinBoxError: LocalizedError {
     case invalidManifest(path: String, reason: String)
     case sandboxProfileGenerationFailed
     case launchFailed(reason: String)
+    case codeSignCheckFailed(path: String, reason: String)
+    case signingPolicyFailed(path: String, reason: String)
 
     var errorDescription: String? {
         switch self {
@@ -19,6 +21,10 @@ enum DarwinBoxError: LocalizedError {
             return "Failed to generate a sandbox profile from the manifest"
         case let .launchFailed(reason):
             return "Failed to launch process: \(reason)"
+        case let .codeSignCheckFailed(path, reason):
+            return "Failed to inspect code signature for \(path): \(reason)"
+        case let .signingPolicyFailed(path, reason):
+            return "Signing policy rejected \(path): \(reason)"
         }
     }
 }
@@ -54,6 +60,17 @@ enum ManifestParser {
 
         if manifest.binary.path.isEmpty {
             throw DarwinBoxError.invalidManifest(path: path, reason: "`binary.path` cannot be empty")
+        }
+
+        if let signing = manifest.signing {
+            if signing.requireSigned == false &&
+                signing.allowedTeamIDs.isEmpty &&
+                signing.allowedIdentities.isEmpty {
+                throw DarwinBoxError.invalidManifest(
+                    path: path,
+                    reason: "`signing` must specify `requireSigned`, `allowedTeamIDs`, or `allowedIdentities`"
+                )
+            }
         }
     }
 

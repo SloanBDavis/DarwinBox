@@ -13,7 +13,10 @@ let package = Package(
         .target(
             name: "libdarwinbox",
             path: "Sources/libdarwinbox",
-            publicHeadersPath: "include"
+            publicHeadersPath: "include",
+            linkerSettings: [
+                .linkedFramework("Security"),
+            ]
         ),
         .executableTarget(
             name: "darwinbox",

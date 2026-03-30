@@ -1,0 +1,25 @@
+{
+  "version": "1.0",
+  "binary": {
+    "path": "/bin/ls"
+  },
+  "signing": {
+    "requireSigned": true,
+    "allowedIdentities": [
+      "com.apple.ls"
+    ]
+  },
+  "sandbox": {
+    "filesystem": {
+      "readable": [
+        "/"
+      ],
+      "writable": [
+        "/tmp"
+      ]
+    },
+    "process": {
+      "allowFork": false
+    }
+  }
+}

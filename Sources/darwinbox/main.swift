@@ -29,6 +29,7 @@ struct DarwinBoxCLI {
             case .inspect:
                 let manifestPath = try requireArgument(
                     for: "inspect",
+                    named: "manifest-path",
                     from: commandArguments,
                     commandName: commandName
                 )
@@ -41,10 +42,12 @@ struct DarwinBoxCLI {
             case .run:
                 let manifestPath = try requireArgument(
                     for: "run",
+                    named: "manifest-path",
                     from: commandArguments,
                     commandName: commandName
                 )
                 let manifest = try ManifestParser.parse(at: manifestPath)
+                try SigningPolicy.verifyIfNeeded(for: manifest)
                 let sandboxProfile = try SandboxProfileRenderer.render(for: manifest)
                 return try ProcessLauncher.run(
                     binaryPath: manifest.binary.path,
@@ -52,7 +55,15 @@ struct DarwinBoxCLI {
                     sandboxProfile: sandboxProfile
                 )
             case .verify:
-                print("`verify` is not wired up yet.")
+                let binaryPath = try requireArgument(
+                    for: "verify",
+                    named: "binary-path",
+                    from: commandArguments,
+                    commandName: commandName
+                )
+                let codeSignature = try CodeSignVerifier.verify(binaryPath: binaryPath)
+                print(codeSignature.prettyDescription)
+                return codeSignature.isValid ? EXIT_SUCCESS : EXIT_FAILURE
             }
         } catch {
             fputs("\(error.localizedDescription)\n", stderr)
@@ -80,9 +91,14 @@ struct DarwinBoxCLI {
         print(help)
     }
 
-    private static func requireArgument(for command: String, from arguments: [String], commandName: String) throws -> String {
+    private static func requireArgument(
+        for command: String,
+        named argumentName: String,
+        from arguments: [String],
+        commandName: String
+    ) throws -> String {
         guard let first = arguments.first else {
-            throw DarwinBoxError.missingArgument(usage: "\(commandName) \(command) <manifest-path>")
+            throw DarwinBoxError.missingArgument(usage: "\(commandName) \(command) <\(argumentName)>")
         }
 
         return first
